@@ -1,10 +1,11 @@
 package com.ironempire.controller.usuario;
 
-import com.ironempire.dto.response.usuario.UsuarioResponse;
+import com.ironempire.dto.request.usuario.ConsultarUsuariosRequest;
+import com.ironempire.dto.response.usuario.UsuarioListadoPageResponse;
 import com.ironempire.service.usuario.ConsultarUsuarioService;
-import lombok.RequiredArgsConstructor;
 
-import java.util.List;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,9 +20,10 @@ public class ConsultarAlumnosController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN_GESTION', 'ADMIN_GENERAL')")
-    public ResponseEntity<List<UsuarioResponse>> consultarAlumnos() {
+    public ResponseEntity<UsuarioListadoPageResponse> consultarAlumnos(
+            @Valid @ModelAttribute ConsultarUsuariosRequest filtros) {
 
-        List<UsuarioResponse> response = consultarUsuarioService.consultarAlumnos();
+        UsuarioListadoPageResponse response = consultarUsuarioService.consultarAlumnos(filtros);
 
         return ResponseEntity.ok(response);
     }

@@ -1,17 +1,25 @@
 package com.ironempire.service.usuario;
 
+import com.ironempire.dto.request.usuario.ConsultarUsuariosRequest;
 import com.ironempire.dto.response.usuario.AlumnoDisponibleResponse;
 import com.ironempire.dto.response.usuario.ProfesorDisponibleResponse;
+import com.ironempire.dto.response.usuario.UsuarioListadoPageResponse;
 import com.ironempire.dto.response.usuario.UsuarioResponse;
 import com.ironempire.enums.Rol;
 import com.ironempire.mapper.UsuarioMapper;
 import com.ironempire.model.Usuario;
 import com.ironempire.repository.JpaUsuarioRepository;
+import com.ironempire.specification.UsuarioSpecification;
 
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,18 +53,18 @@ public class ConsultarUsuarioService {
 
     // Listados.
     @Transactional(readOnly = true)
-    public List<UsuarioResponse> consultarAlumnos() {
-        return procesarListado(Rol.ALUMNO);
+    public UsuarioListadoPageResponse consultarAlumnos(ConsultarUsuariosRequest filtros) {
+        return procesarListado(Rol.ALUMNO, filtros);
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioResponse> consultarProfesores() {
-        return procesarListado(Rol.PROFESOR);
+    public UsuarioListadoPageResponse consultarProfesores(ConsultarUsuariosRequest filtros) {
+        return procesarListado(Rol.PROFESOR, filtros);
     }
 
     @Transactional(readOnly = true)
-    public List<UsuarioResponse> consultarAdministradoresGestion() {
-        return procesarListado(Rol.ADMIN_GESTION);
+    public UsuarioListadoPageResponse consultarAdministradoresGestion(ConsultarUsuariosRequest filtros) {
+        return procesarListado(Rol.ADMIN_GESTION, filtros);
     }
 
     // Solamente activos.
@@ -84,12 +92,35 @@ public class ConsultarUsuarioService {
         return usuarioMapper.convertirAResponse(usuario);
     }
 
-    private List<UsuarioResponse> procesarListado(Rol rol) {
-        List<Usuario> usuarios = usuarioRepository.findByRol(rol);
+    private UsuarioListadoPageResponse procesarListado(
+            Rol rol,
+            ConsultarUsuariosRequest filtros) {
 
-        return usuarios.stream()
-                .map(usuarioMapper::convertirAResponse)
-                .toList();
+        Specification<Usuario> specification = UsuarioSpecification.conFiltros(filtros, rol);
+
+        Sort orden = Sort.by(
+                Sort.Order.asc("apellido"),
+                Sort.Order.asc("nombre"),
+                Sort.Order.asc("id"));
+
+        Pageable pageable = PageRequest.of(
+                filtros.getPage(),
+                filtros.getSize(),
+                orden);
+
+        Page<Usuario> pagina = usuarioRepository.findAll(specification, pageable);
+
+        Page<UsuarioResponse> paginaResponse = pagina.map(usuarioMapper::convertirAResponse);
+
+        return new UsuarioListadoPageResponse(
+                paginaResponse.getContent(),
+                paginaResponse.getNumber(),
+                paginaResponse.getSize(),
+                paginaResponse.getTotalElements(),
+                paginaResponse.getTotalPages(),
+                paginaResponse.isFirst(),
+                paginaResponse.isLast(),
+                paginaResponse.isEmpty());
     }
 
 }

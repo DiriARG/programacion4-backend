@@ -1,15 +1,17 @@
 package com.ironempire.controller.turno;
 
-import com.ironempire.dto.response.turno.TurnoListadoResponse;
+import com.ironempire.dto.request.turno.ConsultarTurnosRequest;
+import com.ironempire.dto.response.turno.TurnoListadoPageResponse;
 import com.ironempire.service.turno.ConsultarTurnoService;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/turnos")
@@ -20,9 +22,10 @@ public class ConsultarTurnosController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN_GESTION', 'ADMIN_GENERAL')")
-    public ResponseEntity<List<TurnoListadoResponse>> consultarTurnos() {
+    public ResponseEntity<TurnoListadoPageResponse> consultarTurnos(
+            @Valid @ModelAttribute ConsultarTurnosRequest filtros) {
 
-        List<TurnoListadoResponse> response = consultarTurnoService.consultarTurnos();
+        TurnoListadoPageResponse response = consultarTurnoService.consultarTurnos(filtros);
 
         return ResponseEntity.ok(response);
     }

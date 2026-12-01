@@ -1,15 +1,17 @@
 package com.ironempire.controller.plan;
 
-import com.ironempire.dto.response.plan.PlanResponse;
+import com.ironempire.dto.request.plan.ConsultarPlanesRequest;
+import com.ironempire.dto.response.plan.PlanListadoPageResponse;
 import com.ironempire.service.plan.ConsultarPlanService;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/planes")
@@ -20,10 +22,11 @@ public class ConsultarTodosLosPlanesController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN_GENERAL')")
-    public ResponseEntity<List<PlanResponse>> consultarTodosLosPlanes() {
+    public ResponseEntity<PlanListadoPageResponse> consultarTodosLosPlanes(
+            @Valid @ModelAttribute ConsultarPlanesRequest filtros) {
 
-        List<PlanResponse> planes = consultarPlanService.consultarTodosLosPlanes();
+        PlanListadoPageResponse response = consultarPlanService.consultarTodosLosPlanes(filtros);
 
-        return ResponseEntity.ok(planes);
+        return ResponseEntity.ok(response);
     }
 }

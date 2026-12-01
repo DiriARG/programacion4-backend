@@ -1,11 +1,21 @@
 package com.ironempire.service.plan;
 
+import com.ironempire.dto.request.plan.ConsultarPlanesRequest;
+import com.ironempire.dto.response.plan.PlanListadoPageResponse;
 import com.ironempire.dto.response.plan.PlanResponse;
 import com.ironempire.exception.RecursoNoEncontradoException;
 import com.ironempire.mapper.PlanMapper;
 import com.ironempire.model.Plan;
 import com.ironempire.repository.JpaPlanRepository;
+import com.ironempire.specification.PlanSpecification;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,13 +45,32 @@ public class ConsultarPlanService {
     }
 
     @Transactional(readOnly = true)
-    public List<PlanResponse> consultarTodosLosPlanes() {
+    public PlanListadoPageResponse consultarTodosLosPlanes(ConsultarPlanesRequest filtros) {
 
-        List<Plan> planes = planRepository.findAll();
+        Specification<Plan> specification = PlanSpecification.conFiltros(filtros);
 
-        return planes.stream()
-                .map(planMapper::convertirAResponse)
-                .toList();
+        Sort orden = Sort.by(
+                Sort.Order.asc("nombre"),
+                Sort.Order.asc("id"));
+
+        Pageable pageable = PageRequest.of(
+                filtros.getPage(),
+                filtros.getSize(),
+                orden);
+
+        Page<Plan> pagina = planRepository.findAll(specification, pageable);
+
+        Page<PlanResponse> paginaResponse = pagina.map(planMapper::convertirAResponse);
+
+        return new PlanListadoPageResponse(
+                paginaResponse.getContent(),
+                paginaResponse.getNumber(),
+                paginaResponse.getSize(),
+                paginaResponse.getTotalElements(),
+                paginaResponse.getTotalPages(),
+                paginaResponse.isFirst(),
+                paginaResponse.isLast(),
+                paginaResponse.isEmpty());
     }
 
     @Transactional(readOnly = true)

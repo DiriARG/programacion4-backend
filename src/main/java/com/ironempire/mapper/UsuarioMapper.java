@@ -2,6 +2,7 @@ package com.ironempire.mapper;
 
 import com.ironempire.dto.response.fichamedica.AlumnoSinFichaMedicaResponse;
 import com.ironempire.dto.response.usuario.AlumnoDisponibleResponse;
+import com.ironempire.dto.response.usuario.ProfesorConTurnosResponse;
 import com.ironempire.dto.response.usuario.ProfesorDisponibleResponse;
 import com.ironempire.dto.response.usuario.UsuarioResponse;
 import com.ironempire.model.Usuario;
@@ -62,6 +63,17 @@ public class UsuarioMapper {
         response.setNombre(usuario.getNombre());
         response.setApellido(usuario.getApellido());
         response.setDni(usuario.getDni());
+
+        return response;
+    }
+
+    public ProfesorConTurnosResponse convertirAProfesorConTurnosResponse(Usuario usuario) {
+
+        ProfesorConTurnosResponse response = new ProfesorConTurnosResponse();
+
+        response.setId(usuario.getId());
+        response.setNombre(usuario.getNombre());
+        response.setApellido(usuario.getApellido());
 
         return response;
     }

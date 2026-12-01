@@ -2,6 +2,7 @@ package com.ironempire.service.usuario;
 
 import com.ironempire.dto.request.usuario.ConsultarUsuariosRequest;
 import com.ironempire.dto.response.usuario.AlumnoDisponibleResponse;
+import com.ironempire.dto.response.usuario.ProfesorConTurnosResponse;
 import com.ironempire.dto.response.usuario.ProfesorDisponibleResponse;
 import com.ironempire.dto.response.usuario.UsuarioListadoPageResponse;
 import com.ironempire.dto.response.usuario.UsuarioResponse;
@@ -83,6 +84,15 @@ public class ConsultarUsuarioService {
         return usuarioRepository.findByRolAndActivoTrue(Rol.ALUMNO)
                 .stream()
                 .map(usuarioMapper::convertirAAlumnoDisponibleResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProfesorConTurnosResponse> consultarProfesoresConTurnos() {
+
+        return usuarioRepository.findUsuariosConTurnosPorRol(Rol.PROFESOR)
+                .stream()
+                .map(usuarioMapper::convertirAProfesorConTurnosResponse)
                 .toList();
     }
 

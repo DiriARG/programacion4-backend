@@ -54,4 +54,17 @@ public interface JpaUsuarioRepository extends JpaRepository<Usuario, Long>, JpaS
             """)
     List<Usuario> findUsuariosSinFichaMedicaPorRol(
             @Param("rol") Rol rol);
+
+    @Query("""
+            SELECT u
+            FROM Usuario u
+            WHERE u.rol = :rol
+              AND EXISTS (
+                  SELECT t.id
+                  FROM Turno t
+                  WHERE t.profesor.id = u.id
+              )
+            ORDER BY u.apellido ASC, u.nombre ASC, u.id ASC
+            """)
+    List<Usuario> findUsuariosConTurnosPorRol(@Param("rol") Rol rol);
 }

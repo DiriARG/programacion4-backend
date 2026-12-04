@@ -1,6 +1,6 @@
 package com.ironempire.controller.asistencia;
 
-import com.ironempire.dto.request.asistencia.RegistrarAsistenciaRequest;
+import com.ironempire.dto.request.asistencia.RegistrarAsistenciasRequest;
 import com.ironempire.dto.response.asistencia.AsistenciaResponse;
 import com.ironempire.service.asistencia.RegistrarAsistenciaService;
 
@@ -13,26 +13,27 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/asistencias")
 @RequiredArgsConstructor
 public class RegistrarAsistenciaController {
 
-        private final RegistrarAsistenciaService registrarAsistenciaService;
+    private final RegistrarAsistenciaService registrarAsistenciaService;
 
-        @PostMapping
-        @PreAuthorize("hasAnyRole('ADMIN_GESTION', 'ADMIN_GENERAL', 'PROFESOR')")
-        public ResponseEntity<AsistenciaResponse> registrarAsistencia(
-                        @Valid @RequestBody RegistrarAsistenciaRequest request,
-                        Principal principal) {
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN_GESTION', 'ADMIN_GENERAL', 'PROFESOR')")
+    public ResponseEntity<List<AsistenciaResponse>> registrarAsistencias(
+            @Valid @RequestBody RegistrarAsistenciasRequest request,
+            Principal principal) {
 
-                String email = principal.getName();
+        String email = principal.getName();
 
-                AsistenciaResponse response = registrarAsistenciaService.registrarAsistencia(request, email);
+        List<AsistenciaResponse> response = registrarAsistenciaService.registrarAsistencias(request, email);
 
-                return ResponseEntity
-                                .status(HttpStatus.CREATED)
-                                .body(response);
-        }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
 }

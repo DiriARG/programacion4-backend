@@ -1,7 +1,6 @@
-
 package com.ironempire.service.asistencia;
 
-import com.ironempire.dto.request.asistencia.RegistrarAsistenciaRequest;
+import com.ironempire.dto.request.asistencia.RegistrarAsistenciasRequest;
 import com.ironempire.dto.response.asistencia.AsistenciaResponse;
 import com.ironempire.enums.Rol;
 import com.ironempire.exception.RecursoExistenteException;
@@ -25,8 +24,12 @@ import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -40,25 +43,17 @@ public class RegistrarAsistenciaService {
     private final AsistenciaMapper asistenciaMapper;
 
     @Transactional
-    public AsistenciaResponse registrarAsistencia(RegistrarAsistenciaRequest request, String email) {
+    public List<AsistenciaResponse> registrarAsistencias(RegistrarAsistenciasRequest request, String email) {
 
         Usuario usuarioAutenticado = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró el usuario autenticado."));
 
-        Usuario alumno = validarUsuarioService.validarUsuario(
-                request.getAlumnoId(),
-                Rol.ALUMNO,
-                "alumno");
-
-        // Solo se pueden registrar nuevas asistencias para alumnos activos.
-        if (!alumno.getActivo()) {
-            throw new RecursoInvalidoException("El alumno se encuentra inactivo.");
-        }
+        validarAlumnosSinRepetir(request.getAlumnoIds());
 
         // El turno es opcional: null representa un entrenamiento libre.
         Turno turno = null;
 
-        // Validaciones de una asistencia cuando el alumno asiste a un turno.
+        // Validaciones generales del turno, si se proporciona uno.
         if (request.getTurnoId() != null) {
 
             turno = turnoRepository.findById(request.getTurnoId())
@@ -69,21 +64,16 @@ public class RegistrarAsistenciaService {
                 throw new RecursoInvalidoException("El turno se encuentra inactivo.");
             }
 
-            // Si registra un profesor, el turno debe pertenecerle.
-            // Los administradores pueden registrar asistencia en cualquier turno.
+            /*
+             * Si registra un profesor, el turno debe pertenecerle.
+             * Los administradores pueden registrar asistencias en cualquier turno.
+             */
             if (usuarioAutenticado.getRol() == Rol.PROFESOR
                     && !Objects.equals(
                             turno.getProfesor().getId(),
                             usuarioAutenticado.getId())) {
 
-                throw new RecursoInvalidoException(
-                        "El turno no pertenece al profesor autenticado.");
-            }
-
-            // El alumno debe estar inscripto en el turno seleccionado.
-            if (!alumnoTurnoRepository.existsByAlumnoIdAndTurnoId(alumno.getId(), turno.getId())) {
-
-                throw new RecursoInvalidoException("El alumno no se encuentra inscripto en el turno indicado.");
+                throw new RecursoInvalidoException("El turno no pertenece al profesor autenticado.");
             }
 
             // La fecha debe corresponder al día de la semana del turno.
@@ -105,33 +95,87 @@ public class RegistrarAsistenciaService {
             }
         }
 
-        // Regla para evitar duplicados en la misma fecha y hora con precisión de
-        // minutos.
+        /*
+         * Se calcula el intervalo correspondiente al minuto de la asistencia. Así se
+         * evita duplicados en la misma fecha y hora con precisión de minutos.
+         */
         LocalTime horaInicioMinuto = request.getHora().withSecond(0).withNano(0);
 
         LocalTime horaFinMinuto = horaInicioMinuto.withSecond(59).withNano(999_999_999);
 
-        if (asistenciaRepository.existeAsistenciaEnMismoMinuto(
-                alumno.getId(),
-                request.getFecha(),
-                horaInicioMinuto,
-                horaFinMinuto)) {
+        List<Asistencia> asistenciasAGuardar = new ArrayList<>();
 
-            throw new RecursoExistenteException(
-                    "El alumno ya tiene una asistencia registrada para esa fecha y hora.");
+        /*
+         * Cada alumno debe cumplir individualmente las siguientes validaciones para
+         * registrar su asistencia.
+         */
+        for (Long alumnoId : request.getAlumnoIds()) {
+
+            Usuario alumno = validarUsuarioService.validarUsuario(
+                    alumnoId,
+                    Rol.ALUMNO,
+                    "alumno");
+
+            // Solo se pueden registrar nuevas asistencias para alumnos activos.
+            if (!alumno.getActivo()) {
+                throw new RecursoInvalidoException("El alumno con ID " + alumnoId + " se encuentra inactivo.");
+            }
+
+            /*
+             * Si se seleccionó un turno, cada alumno debe estar inscripto
+             * en ese turno.
+             */
+            if (turno != null
+                    && !alumnoTurnoRepository.existsByAlumnoIdAndTurnoId(
+                            alumno.getId(),
+                            turno.getId())) {
+
+                throw new RecursoInvalidoException(
+                        "El alumno con ID " + alumnoId
+                                + " no se encuentra inscripto en el turno indicado.");
+            }
+
+            if (asistenciaRepository.existeAsistenciaEnMismoMinuto(
+                    alumno.getId(),
+                    request.getFecha(),
+                    horaInicioMinuto,
+                    horaFinMinuto)) {
+
+                throw new RecursoExistenteException(
+                        "El alumno con ID " + alumnoId
+                                + " ya tiene una asistencia registrada para esa fecha y hora.");
+            }
+
+            // Se construye la asistencia con los datos validados.
+            Asistencia asistencia = new Asistencia();
+
+            asistencia.setAlumno(alumno);
+            asistencia.setTurno(turno);
+            asistencia.setRegistradoPor(usuarioAutenticado);
+            asistencia.setFecha(request.getFecha());
+            asistencia.setHora(request.getHora());
+
+            asistenciasAGuardar.add(asistencia);
         }
 
-        // Se construye la asistencia con los datos validados.
-        Asistencia asistencia = new Asistencia();
-        asistencia.setAlumno(alumno);
-        asistencia.setTurno(turno);
-        asistencia.setRegistradoPor(usuarioAutenticado);
-        asistencia.setFecha(request.getFecha());
-        asistencia.setHora(request.getHora());
+        /*
+         * Se guardan todas las asistencias individuales en una única operación una vez
+         * que todos los alumnos superaron las validaciones.
+         */
+        List<Asistencia> asistenciasGuardadas = asistenciaRepository.saveAll(asistenciasAGuardar);
 
-        Asistencia asistenciaGuardada = asistenciaRepository.save(asistencia);
+        return asistenciasGuardadas.stream()
+                .map(asistenciaMapper::convertirAResponse)
+                .toList();
+    }
 
-        return asistenciaMapper.convertirAResponse(asistenciaGuardada);
+    private void validarAlumnosSinRepetir(List<Long> alumnoIds) {
+
+        Set<Long> idsUnicos = new HashSet<>(alumnoIds);
+
+        if (idsUnicos.size() != alumnoIds.size()) {
+            throw new RecursoInvalidoException("No se puede seleccionar el mismo alumno más de una vez.");
+        }
     }
 
     /*

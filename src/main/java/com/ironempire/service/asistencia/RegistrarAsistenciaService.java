@@ -116,9 +116,13 @@ public class RegistrarAsistenciaService {
                     Rol.ALUMNO,
                     "alumno");
 
+            String identificacionAlumno = alumno.getNombre()
+                    + " " + alumno.getApellido()
+                    + " (DNI " + alumno.getDni() + ")";
+
             // Solo se pueden registrar nuevas asistencias para alumnos activos.
             if (!alumno.getActivo()) {
-                throw new RecursoInvalidoException("El alumno con ID " + alumnoId + " se encuentra inactivo.");
+                throw new RecursoInvalidoException("El alumno " + identificacionAlumno + " se encuentra inactivo.");
             }
 
             /*
@@ -131,7 +135,7 @@ public class RegistrarAsistenciaService {
                             turno.getId())) {
 
                 throw new RecursoInvalidoException(
-                        "El alumno con ID " + alumnoId
+                        "El alumno " + identificacionAlumno
                                 + " no se encuentra inscripto en el turno indicado.");
             }
 
@@ -142,7 +146,7 @@ public class RegistrarAsistenciaService {
                     horaFinMinuto)) {
 
                 throw new RecursoExistenteException(
-                        "El alumno con ID " + alumnoId
+                        "El alumno " + identificacionAlumno
                                 + " ya tiene una asistencia registrada para esa fecha y hora.");
             }
 

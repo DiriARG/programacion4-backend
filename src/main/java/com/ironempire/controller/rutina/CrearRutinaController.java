@@ -1,10 +1,12 @@
 package com.ironempire.controller.rutina;
 
-import com.ironempire.dto.request.rutina.CrearRutinaRequest;
+import com.ironempire.dto.request.rutina.CrearRutinasRequest;
 import com.ironempire.dto.response.rutina.RutinaResponse;
 import com.ironempire.service.rutina.CrearRutinaService;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.List;
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -24,16 +26,15 @@ public class CrearRutinaController {
 
     @PostMapping
     @PreAuthorize("hasRole('PROFESOR')")
-    public ResponseEntity<RutinaResponse> crearRutina(
-            @Valid @RequestBody CrearRutinaRequest request, Principal principal) {
+    public ResponseEntity<List<RutinaResponse>> crearRutinas(
+            @Valid @RequestBody CrearRutinasRequest request, Principal principal) {
 
         String email = principal.getName();
 
-        RutinaResponse response = crearRutinaService.crearRutina(request, email);
+        List<RutinaResponse> response = crearRutinaService.crearRutinas(request, email);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
-
     }
 }

@@ -22,6 +22,5 @@ public class ModificarRutinaRequest {
     private String nombre;
 
     @NotEmpty(message = "La rutina debe contener al menos un ejercicio.")
-    @Valid
-    private List<ModificarRutinaEjercicioRequest> ejercicios;
+    private List<@Valid ModificarRutinaEjercicioRequest> ejercicios;
 }

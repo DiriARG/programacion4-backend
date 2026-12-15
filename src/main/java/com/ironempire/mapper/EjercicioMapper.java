@@ -2,6 +2,7 @@ package com.ironempire.mapper;
 
 import org.springframework.stereotype.Component;
 
+import com.ironempire.dto.response.ejercicio.EjercicioActivoResponse;
 import com.ironempire.dto.response.ejercicio.EjercicioResponse;
 import com.ironempire.model.Ejercicio;
 
@@ -26,5 +27,13 @@ public class EjercicioMapper {
         }
 
         return response;
+    }
+
+    public EjercicioActivoResponse convertirAActivoResponse(Ejercicio ejercicio) {
+
+        return new EjercicioActivoResponse(
+                ejercicio.getId(),
+                ejercicio.getNombre(),
+                ejercicio.getGrupoMuscular());
     }
 }

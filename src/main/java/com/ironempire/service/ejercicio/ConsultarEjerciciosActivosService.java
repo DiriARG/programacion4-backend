@@ -1,6 +1,7 @@
 package com.ironempire.service.ejercicio;
 
 import com.ironempire.dto.response.ejercicio.EjercicioActivoResponse;
+import com.ironempire.mapper.EjercicioMapper;
 import com.ironempire.repository.JpaEjercicioRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -14,16 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsultarEjerciciosActivosService {
 
     private final JpaEjercicioRepository ejercicioRepository;
+    private final EjercicioMapper ejercicioMapper;
 
     @Transactional(readOnly = true)
     public List<EjercicioActivoResponse> consultarEjerciciosActivos() {
 
         return ejercicioRepository.findByActivoTrueOrderByNombreAscIdAsc()
                 .stream()
-                .map(ejercicio -> new EjercicioActivoResponse(
-                        ejercicio.getId(),
-                        ejercicio.getNombre(),
-                        ejercicio.getGrupoMuscular()))
+                .map(ejercicioMapper::convertirAActivoResponse)
                 .toList();
     }
 }

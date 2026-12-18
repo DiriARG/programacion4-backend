@@ -214,6 +214,24 @@ public class GlobalExceptionHandler {
                                 .body(response);
         }
 
+        @ExceptionHandler(ErrorEnvioCorreoException.class)
+        public ResponseEntity<ErrorResponse> manejarErrorEnvioCorreo(
+                        ErrorEnvioCorreoException exception) {
+
+                log.error("No se pudo enviar el correo del formulario de contacto.", exception);
+
+                ErrorResponse response = new ErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+                                "No se pudo enviar tu consulta en este momento. Intentá nuevamente más tarde.",
+                                null);
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(response);
+        }
+
         /*
          * Genera un mensaje comprensible cuando el valor ingresado para un campo no
          * puede interpretarse como el tipo de dato esperado.

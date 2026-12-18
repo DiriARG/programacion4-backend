@@ -65,6 +65,7 @@ public class SeguridadConfig {
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                                                 .requestMatchers(HttpMethod.GET, "/api/planes/activos").permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/api/contacto").permitAll()
 
                                                 .anyRequest()
                                                 .authenticated())

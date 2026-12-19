@@ -4,6 +4,7 @@ import com.ironempire.dto.response.error.ErrorResponse;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -229,6 +230,29 @@ public class GlobalExceptionHandler {
 
                 return ResponseEntity
                                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(response);
+        }
+
+        @ExceptionHandler(LimiteEnvioContactoException.class)
+        public ResponseEntity<ErrorResponse> manejarLimiteEnvioContacto(
+                        LimiteEnvioContactoException exception) {
+
+                ErrorResponse response = new ErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.TOO_MANY_REQUESTS.value(),
+                                HttpStatus.TOO_MANY_REQUESTS.getReasonPhrase(),
+                                exception.getMessage(),
+                                null);
+
+                return ResponseEntity
+                                .status(HttpStatus.TOO_MANY_REQUESTS)
+                                /*
+                                 * Informa mediante "Retry-After" cuántos segundos debe esperar el cliente antes
+                                 * de volver a realizar la solicitud. Con "String.valueOf" se convierte el valor
+                                 * númerico (long) en un String, ya que el encabezado HTTP se representa como
+                                 * texto.
+                                 */
+                                .header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.getSegundosEspera()))
                                 .body(response);
         }
 

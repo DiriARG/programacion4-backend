@@ -50,7 +50,18 @@
     		<groupId>org.springframework.boot</groupId>
     		<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
-
+        
+		<!-- Limitación de frecuencia de solicitudes mediante el algoritmo Token Bucket. -->
+		<dependency>
+    		<groupId>com.bucket4j</groupId>
+    		<artifactId>bucket4j_jdk17-core</artifactId>
+    		<version>8.23.0</version>
+		</dependency>
+		<!-- Caché en memoria con tamaño y vencimiento limitados. -->
+		<dependency>
+    		<groupId>com.github.ben-manes.caffeine</groupId>
+    		<artifactId>caffeine</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>com.mysql</groupId>
 			<artifactId>mysql-connector-j</artifactId>

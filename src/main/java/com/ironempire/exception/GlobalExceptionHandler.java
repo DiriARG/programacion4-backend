@@ -90,6 +90,22 @@ public class GlobalExceptionHandler {
                                 .body(response);
         }
 
+        @ExceptionHandler(ContraseniaActualIncorrectaException.class)
+        public ResponseEntity<ErrorResponse> manejarContraseniaActualIncorrecta(
+                        ContraseniaActualIncorrectaException exception) {
+
+                ErrorResponse response = new ErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.UNAUTHORIZED.value(),
+                                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                                exception.getMessage(),
+                                null);
+
+                return ResponseEntity
+                                .status(HttpStatus.UNAUTHORIZED)
+                                .body(response);
+        }
+
         @ExceptionHandler(DisabledException.class)
         public ResponseEntity<ErrorResponse> manejarUsuarioDeshabilitado(
                         DisabledException exception) {
